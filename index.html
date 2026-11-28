@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // The site always lands LIGHT. The dark toggle only persists for the
+    // current browsing session (sessionStorage), never across visits.
+    try {
+      localStorage.removeItem('cl-theme'); // clear any old cross-visit preference
+      var t = sessionStorage.getItem('cl-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+  <meta name="color-scheme" content="light dark" />
+  <title>CloudLens Autopilot for AWS | Keysight Technologies</title>
+  <meta name="description" content="Deploy the full CloudLens stack (vController + KVO + vPB) and sensors to your EC2 instances in minutes. Linux, Windows, and agentless AWS VPC Traffic Mirroring, fully automated and packet-verified. CloudFormation, CloudShell, or Docker." />
+  <meta name="theme-color" content="#E90029" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#232F3E" media="(prefers-color-scheme: dark)" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CloudLens Autopilot for AWS" />
+  <meta property="og:description" content="Deploy the full CloudLens stack and sensors to your EC2 instances in minutes. Linux, Windows, and agentless AWS VPC Traffic Mirroring, fully automated and packet-verified." />
+  <meta property="og:url" content="https://keysight-tech.github.io/cloudlens-ansible-aws/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/docs/assets/architecture-diagram.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23E90029'/%3E%3Cpath d='M8 20 L16 8 L24 20 Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="glass.css" />
+<style>
+.cs-panel{margin:1rem 0 0;padding:1rem 1.15rem;border:1px solid var(--border,#d8dde3);border-radius:18px;background:var(--surface,#fff);max-width:760px}
+.cs-step{margin:0 0 .5rem;font-size:.92rem;font-weight:600;display:flex;align-items:center;gap:.5rem}
+.cs-step:not(:first-child){margin-top:1rem}
+.cs-n{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;background:#c8102e;color:#fff;font-size:.75rem;flex:none}
+.cs-cmd{display:flex;gap:.5rem;align-items:stretch;background:#0f1720;border-radius:12px;padding:.6rem .7rem;overflow-x:auto}
+.cs-cmd code{color:#e6edf3;font-size:.79rem;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;flex:1}
+.cs-copy{flex:none;background:#243040;color:#e6edf3;border:1px solid #3a4757;border-radius:9px;padding:.2rem .7rem;font-size:.78rem;cursor:pointer}
+.cs-copy:hover{background:#2f3d4f}
+.cs-open{display:inline-block;margin-top:.15rem;padding:.5rem 1rem;border-radius:12px;background:#232f3e;color:#fff;text-decoration:none;font-size:.88rem;font-weight:600}
+.cs-open:hover{background:#31415a}
+.cs-note{margin:.9rem 0 0;font-size:.82rem;color:var(--muted,#5b6672);line-height:1.5}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="brand-strip">
+    <div class="brand-strip__inner">
+      <a href="https://www.keysight.com" target="_blank" rel="noopener" class="brand-strip__logo" aria-label="Keysight Technologies">
+        <img src="assets/keysight-mark.png" alt="Keysight Technologies" width="288" height="320" />
+      </a>
+      <span class="brand-strip__tag">CloudLens Autopilot</span>
+      <a href="https://aws.amazon.com/marketplace" target="_blank" rel="noopener" class="brand-strip__logo brand-strip__logo--aws" aria-label="Amazon Web Services">
+        <img src="assets/aws-mark.png" alt="Amazon Web Services" width="407" height="245" />
+      </a>
+    </div>
+  </div>
+
+  <header class="site-header" role="banner">
+    <div class="container nav">
+      <a href="#top" class="brand" aria-label="CloudLens Autopilot for AWS home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 18H7z"/><circle cx="12" cy="14" r="1.6" fill="#fff"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>CloudLens</strong>
+          <span class="brand-sub">Autopilot for AWS</span>
+        </span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="#full-stack">Full Stack</a>
+        <a href="#test-fixture">Test Fixture</a>
+        <a href="#prereq-deploys">Marketplace</a>
+        <a href="#deploy-options">Options</a>
+        <a href="#deploy-progress">Progress</a>
+        <a href="#watch-live">Watch live</a>
+        <a href="#start-here">Get Started</a>
+        <a href="#wizard">Wizard</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#scaling">Scaling</a>
+        <a href="#faq">Common issues</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="ghost-btn" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.12 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.15c0 .31.21.66.79.55C20.21 21.38 23.5 17.07 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO -->
+    <section id="top" class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="dot"></span>
+            Verified on real AWS
+          </span>
+          <h1>CloudLens Autopilot for AWS</h1>
+          <p class="lede">Deploy CloudLens sensors to your EC2 instances in 5 to 10 minutes (up to 50 instances) or 30 to 60 minutes (up to 2,000). A full 3-component stack (vController + KVO + vPB) was launched live in AWS us-east-1 and reached CREATE_COMPLETE. Linux, Windows, and agentless AWS VPC Traffic Mirroring, fully automated. The mirror session was verified end to end: tapped workload traffic reached the tool, confirmed packet by packet.</p>
+          <div class="cta-row tiers">
+            <a class="btn btn-primary tier" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fstack.yaml&amp;stackName=cloudlens-stack" target="_blank" rel="noopener">
+              <span class="tier-num">1</span>
+              <span class="tier-label">
+                <strong>Launch Stack</strong>
+                <small>Infrastructure only (stack)</small>
+              </span>
+            </a>
+            <button class="btn btn-secondary tier" id="cloudshell-btn" type="button"
+               aria-expanded="false" aria-controls="cloudshell-panel"
+               data-cmd="curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash">
+              <span class="tier-num">2</span>
+              <span class="tier-label">
+                <strong>Run in CloudShell</strong>
+                <small id="cloudshell-sub">Get the command, then open</small>
+              </span>
+            </button>
+            <a class="btn btn-tertiary tier" href="#docker">
+              <span class="tier-num">3</span>
+              <span class="tier-label">
+                <strong>Pull Docker Image</strong>
+                <small>Laptop or CI/CD</small>
+              </span>
+            </a>
+            <a class="btn btn-secondary tier" href="https://visibility-autopilot.com" target="_blank" rel="noopener">
+              <span class="tier-num">4</span>
+              <span class="tier-label">
+                <strong>Deploy from the browser <span aria-hidden="true">&#8599;</span></strong>
+                <small>Open the web console: sign in, tick, Run</small>
+              </span>
+            </a>
+          </div>
+          <div class="badges" aria-label="Tested platforms">
+            <span class="badge ub">Ubuntu 20/22/24</span>
+            <span class="badge rh">RHEL 7/8/9</span>
+            <span class="badge win">Windows 2019/2022</span>
+            <span class="badge ok">3/3 verified</span>
+          </div>
+          <p style="margin:12px 0 0;font-size:0.85rem;color:#5a6675;">
+            <strong>Launch Stack</strong> creates the CloudFormation stack only (the vController, KVO and vPB appliances plus networking). For the full automated pipeline that also licenses, adopts, installs sensors, and builds the packet-verified AWS mirror, use <strong>Run in CloudShell</strong>, or <strong>Deploy from the browser</strong>: the web console at <a href="https://visibility-autopilot.com" target="_blank" rel="noopener">visibility-autopilot.com</a> runs that same pipeline from one page, with nothing to install. It signs in through one AWS access portal, so it serves the team it was set up for.
+          </p>
+          <div id="cloudshell-panel" class="cs-panel" hidden>
+            <p class="cs-step"><span class="cs-n">1</span> Copy this command</p>
+            <div class="cs-cmd">
+              <code id="cs-cmd-text">curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash</code>
+              <button type="button" class="cs-copy" id="cs-copy">Copy</button>
+            </div>
+            <p class="cs-step"><span class="cs-n">2</span> Open CloudShell and paste it at the prompt</p>
+            <a class="cs-open" id="cs-open" href="https://console.aws.amazon.com/cloudshell/home?region=us-east-1" target="_blank" rel="noopener">Open AWS CloudShell</a>
+            <p class="cs-note">CloudShell cannot be handed a command through a link, so it always opens at an empty prompt. Paste the line above and press Enter.</p>
+          </div>
+        </div>
+        <div class="hero-demo">
+          <div class="demo-frame">
+            <div class="demo-chrome">
+              <span></span><span></span><span></span>
+              <em>deploy-stack.sh</em>
+            </div>
+            <object data="assets/deploy-demo.svg" type="image/svg+xml" aria-label="Animated terminal showing CloudLens deployment"></object>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.25 PREREQUISITE DEPLOYS: vController + KVO + vPB MARKETPLACE -->
+    <section id="prereq-deploys" class="prereq-section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Don't have vController, KVO, or vPB yet?</span></summary>
+          <div class="sc-body">
+        
+        <p class="lede">Deploy them from AWS Marketplace in one click before running sensor deployments.</p>
+
+        <div class="region-picker" id="region-picker">
+          <label for="region-select">&#127760; Deploy to region</label>
+          <select id="region-select" aria-label="AWS region for all Launch buttons">
+            <optgroup label="North America">
+              <option value="us-east-1">US East (N. Virginia) &middot; us-east-1</option>
+              <option value="us-east-2">US East (Ohio) &middot; us-east-2</option>
+              <option value="us-west-1">US West (N. California) &middot; us-west-1</option>
+              <option value="us-west-2">US West (Oregon) &middot; us-west-2</option>
+              <option value="ca-central-1">Canada (Central) &middot; ca-central-1</option>
+            </optgroup>
+            <optgroup label="Europe">
+              <option value="eu-west-1">Europe (Ireland) &middot; eu-west-1</option>
+              <option value="eu-west-2">Europe (London) &middot; eu-west-2</option>
+              <option value="eu-central-1">Europe (Frankfurt) &middot; eu-central-1</option>
+            </optgroup>
+            <optgroup label="Asia Pacific">
+              <option value="ap-southeast-1">Asia Pacific (Singapore) &middot; ap-southeast-1</option>
+              <option value="ap-southeast-2">Asia Pacific (Sydney) &middot; ap-southeast-2</option>
+              <option value="ap-northeast-1">Asia Pacific (Tokyo) &middot; ap-northeast-1</option>
+              <option value="ap-south-1">Asia Pacific (Mumbai) &middot; ap-south-1</option>
+            </optgroup>
+          </select>
+          <span class="region-hint">Every Launch button below deploys the same CloudLens version in your chosen region. <strong>Subscribe to the Marketplace AMIs in that region first.</strong></span>
+        </div>
+
+        <div class="prereq-card prereq-card-stack">
+          <h3>&#9889; Deploy the full CloudLens Stack (recommended)</h3>
+          <p>One CloudFormation stack. Provisions vController + KVO + vPB into a shared VPC with purpose-built mgmt, data, and tool subnets. About 15 minutes from click to ready.</p>
+          <ul>
+            <li>One shared VPC with mgmt / data / tool subnets</li>
+            <li>vController + KVO + vPB deployed together, each with its own Elastic IP</li>
+            <li>Instance types constrained to what each Marketplace AMI permits: vController t3.xlarge or m5.xlarge, KVO c5.2xlarge, vPB t3.xlarge</li>
+            <li>Code: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/deploy/cloudformation/stack.yaml" target="_blank" rel="noopener">CloudFormation template</a> &middot; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/stack" target="_blank" rel="noopener">Terraform stack module</a> &middot; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/deploy/deploy-stack.sh" target="_blank" rel="noopener">deploy-stack.sh</a></li>
+          </ul>
+          <a class="btn btn-primary btn-stack" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fstack.yaml&amp;stackName=cloudlens-stack" target="_blank" rel="noopener">&#9654; Launch CloudLens Stack</a>
+        </div>
+
+        <p class="prereq-or">Or deploy each product separately:</p>
+
+        <div class="prereq-cards">
+          <div class="prereq-card">
+            <h3>CloudLens vController <span class="rebrand-tag">formerly CLMS</span></h3>
+            <p>Central management for sensors. Required for any sensor deployment.</p>
+            <ul>
+              <li>Version: vController 6.14.1, the Marketplace image the stack resolves (<code>CloudLens-vController-Virtual-Appliance-AWS-6.14.1-45</code>)</li>
+              <li>One instance, <code>t3.xlarge</code>, ready in about 15 minutes</li>
+              <li>Access: web UI over HTTPS (appliance shell uses password auth, not your key pair)</li>
+              <li>Code: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/clms" target="_blank" rel="noopener">Terraform module</a> &middot; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/deploy/cloudformation/clms.yaml" target="_blank" rel="noopener">CloudFormation template</a></li>
+              <li>Web UI: <code>https://&lt;vcontroller-ip&gt;</code></li>
+              <li>UI login: <code>admin / Cl0udLens@dm!n</code> (change on first login)</li>
+            </ul>
+            <a class="btn btn-primary" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fclms.yaml&amp;stackName=cloudlens-vcontroller" target="_blank" rel="noopener">&#9654; Launch vController</a>
+          </div>
+          <div class="prereq-card">
+            <h3>Vision Orchestrator (KVO) <span class="new-tag">NEW</span></h3>
+            <p>Optional. Centralizes the vPB fleet and automates AWS VPC Traffic Mirroring.</p>
+            <ul>
+              <li>Version: KVO 3.1.0, the Marketplace image the stack resolves (<code>kvo-3.1.1-prod</code>), the release the 2026-09-28 and 2026-10-07 proofs ran</li>
+              <li>One instance, <code>c5.2xlarge</code> (Marketplace-fixed)</li>
+              <li>SSH: <code>ssh -p 9022 admin@&lt;kvo-ip&gt;</code> (port 9022, not 22)</li>
+              <li>Code: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/kvo" target="_blank" rel="noopener">Terraform module</a> &middot; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/deploy/cloudformation/kvo.yaml" target="_blank" rel="noopener">CloudFormation template</a></li>
+              <li>Web UI: <code>https://&lt;kvo-ip&gt;</code></li>
+              <li>UI login: <code>admin / admin</code> (change on first login)</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fkvo.yaml&amp;stackName=cloudlens-kvo" target="_blank" rel="noopener">&#9654; Launch KVO</a>
+          </div>
+          <div class="prereq-card">
+            <h3>Virtual Packet Broker (vPB)</h3>
+            <p>Optional. For inline traffic processing and VXLAN aggregation.</p>
+            <ul>
+              <li>Version: vPB 3.16.0-4, the Marketplace image the stack resolves (<code>cloudlens-vpb-kvo-3.16.0-4</code>)</li>
+              <li>One instance, <code>t3.xlarge</code>, multi-ENI layout</li>
+              <li>SSH: <code>ssh -p 9022 admin@&lt;vpb-ip&gt;</code> (NOT port 22)</li>
+              <li>Bootstrap runs automatically at first boot (EC2 user data): kubeconfig + <code>sudo vpb</code> ready on first SSH</li>
+              <li>Code: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/vpb" target="_blank" rel="noopener">Terraform module</a> &middot; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/deploy/cloudformation/vpb.yaml" target="_blank" rel="noopener">CloudFormation template</a></li>
+              <li>CLI access: <code>sudo vpb</code> (works the moment you SSH in)</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fvpb.yaml&amp;stackName=cloudlens-vpb" target="_blank" rel="noopener">&#9654; Launch vPB</a>
+          </div>
+        </div>
+
+        <aside class="marketplace-note" aria-label="Marketplace listing names">
+          <p>In the AWS console, the products appear as <strong>"Keysight CloudLens vController"</strong>, <strong>"Keysight Vision Orchestrator"</strong>, and <strong>"Keysight CloudLens Virtual Packet Broker"</strong>. The first launch of each requires accepting the AWS Marketplace subscription for that AMI. Unlike Azure, there is no CLI to accept the terms, so do it once in the console per product, then all future stacks in that account launch without prompting. vController was formerly named CLMS.</p>
+        </aside>
+
+        <p class="callout">After vController finishes initializing (about 15 minutes), open the UI, create a project, copy the project key, then return here to run the sensor deployment.</p>
+
+        <details class="terraform-note">
+          <summary>Prefer Terraform?</summary>
+          <p>vController, KVO, and vPB are all available as Terraform modules in <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform" target="_blank" rel="noopener"><code>deploy/terraform</code></a>. The <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/stack" target="_blank" rel="noopener">stack module</a> composes all three; the per-component modules deploy them individually: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/clms" target="_blank" rel="noopener"><code>clms</code></a> (vController), <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/kvo" target="_blank" rel="noopener"><code>kvo</code></a>, <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform/vpb" target="_blank" rel="noopener"><code>vpb</code></a>. Same Marketplace AMIs, IaC-friendly for pipelines and repeatable deployments. The CloudFormation equivalents live in <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/cloudformation" target="_blank" rel="noopener"><code>deploy/cloudformation</code></a>.</p>
+          <pre><code>cd deploy/terraform/stack
+terraform init
+terraform apply -var key_name=my-keypair -var deploy_kvo=true -var deploy_vpb=true</code></pre>
+        </details>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1.05 DEPLOYMENT OPTIONS: brownfield, private IPs, key pairs, naming -->
+    <section id="deploy-options" class="prereq-section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Fitting it into the customer's environment</span></summary>
+          <div class="sc-body">
+        
+        <p class="lede">Every Launch button and the CLI take the same options. Leave them alone for a clean lab build, or set them to drop CloudLens into infrastructure the customer already runs.</p>
+
+        <div class="prereq-card">
+          <h3>&#127970; Deploy into an existing VPC (brownfield)</h3>
+          <p>Name a VPC and subnet and the stack creates <strong>no networking at all</strong>: no VPC, no subnets, no internet gateway, no routes. The instances land beside the workloads they monitor.</p>
+          <ul>
+            <li><code>ExistingVpcId</code> + <code>ExistingSubnetId</code>: required together (CLI: <code>--existing-vpc-id</code>, <code>--existing-subnet-id</code>)</li>
+            <li><code>ExistingDataSubnetId</code> + <code>ExistingToolSubnetId</code>: supply BOTH to give the vPB its ingress and egress data plane in your VPC. Without both the vPB comes up management-only and cannot forward traffic. All three subnets must be in the same Availability Zone (CLI: <code>--existing-data-subnet-id</code>, <code>--existing-tool-subnet-id</code>)</li>
+            <li><code>ExistingVpcCidr</code>: the CIDR the security group opens the in-VPC ports (443, 7443, GRE as IP protocol 47, UDP 4789 and UDP 10800-10801) to. The CLI reads it from the VPC for you; set it by hand on the Launch Stack form, or nothing in your VPC reaches the appliances</li>
+            <li><code>ExistingSecurityGroupId</code>: optional, attaches a pre-approved SG instead of creating one. <code>AdminIngressCidr</code> is then ignored, and you open 22, 9022, 443, 7443, GRE (IP protocol 47), UDP 4789 and UDP 10800-10801 yourself (CLI: <code>--existing-sg-id</code>)</li>
+          </ul>
+          <p class="muted">Leave <code>ExistingVpcId</code> blank and the four CIDR fields build a fresh VPC instead. That single field is the greenfield / brownfield switch.</p>
+          <pre><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- \
+  --existing-vpc-id vpc-0abc123 --existing-subnet-id subnet-0def456 \
+  --existing-data-subnet-id subnet-0data --existing-tool-subnet-id subnet-0tool \
+  --existing-sg-id sg-0aaa111</code></pre>
+          <p class="muted">Brownfield is CloudFormation only: the Terraform engine has no existing-network variables and the CLI refuses <code>--iac terraform</code> with any <code>--existing-*</code> flag rather than build a second VPC. Sensors inside your VPC register to the vController's private address (the public one is refused by the security group unless the admin CIDR is wide open); <code>CLOUDLENS_SENSOR_MANAGER_ADDR</code> overrides it for workloads elsewhere. Proven live on 2026-10-07 in an existing 10.60/16 VPC with an existing EKS cluster and pre-existing tagged workloads: VM sensors, the mirror rail and the Kubernetes rail all passed traffic.</p>
+        </div>
+
+        <div class="prereq-card">
+          <h3>&#129657; Four commands, no stress: check, deploy, replay, remove</h3>
+          <p>For anyone, SE or customer. The doctor finds every setup gap first and prints the exact fix; the deploy asks all of its questions <strong>before</strong> anything is built and saves your answers; the teardown removes only what it built.</p>
+          <pre><code># 1. Is this machine and account ready? Deploys nothing.
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- --doctor --region us-east-1
+
+# 2. Deploy. Every question comes first, then one Proceed.
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash
+
+# 3. Replay a saved deployment anywhere, zero questions (an SE fills the
+#    interview once; deploy-profile-&lt;stack&gt;.env is written at the plan step):
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- --profile ./deploy-profile-acme.env
+
+# 4. Remove everything it created, when you are done. Audits first, asks before
+#    deleting. If the stack has a KVO it offers to release its licences first
+#    (or do it in the KVO: Settings > Product Licensing > Deactivate licenses).
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/teardown-stack.sh | bash -s -- --stack-name YOUR-STACK --region us-east-1</code></pre>
+          <p class="muted">Every run ends with <code>deploy-report-&lt;stack&gt;-&lt;region&gt;.html</code>: what was built, where to sign in, what is tapped, how each phase ended, how to verify, and the exact teardown command. Passwords stay in the mode-600 files it points to, never in the page. Profiles never contain secrets either: licence codes and keys are always typed at the moment of use.</p>
+          <p class="muted">A run that stops partway is re-run with <code>--resume</code> (the default with no terminal): it checks the real system and skips what is done. <code>--events FILE</code> appends one JSON line per phase change, discovered resource and prompt; the operations console reads it and, with <code>--prompt-pipe</code>, answers the run's questions from the page.</p>
+        </div>
+
+        <div class="prereq-card">
+          <h3>&#127919; Tap the customer's workloads, wherever they are</h3>
+          <p>Both tapping paths resolve <strong>one selection</strong> from <code>customer_input.yaml</code>: ANDed <code>tag_filters</code>, explicit <code>instance_ids</code>, and <code>tapping.exclude_instance_ids</code> drive sensors and agentless mirroring identically, so the two can never target different hosts. The run reports the split up front: which hosts get sensors, which interfaces get mirror sessions (AWS mirrors Nitro instances only), and how many licence credits that demands.</p>
+          <ul>
+            <li><code>--tapping sensors|mirror|both|none</code>: one answer for both paths</li>
+            <li><code>--source-vpc-id vpc-...</code>: tap a VPC other than the CloudLens one; repeat it (or list <code>aws.source_vpc_ids</code> in <code>customer_input.yaml</code>) and one KVO fabric is built per VPC</li>
+            <li><code>--source-vpc vpc:az:mgmt:ingress:egress</code>: same, with that VPC's collector placement inline (three distinct subnets in the tapped VPC)</li>
+            <li><code>--eks-cluster NAME</code> / <code>--eks-sample</code>: tap Kubernetes pods in EKS. Pod-to-pod traffic inside a node is invisible to VM sensors and VPC mirroring; the CloudLens K8s sensor sees it. DaemonSet (one sensor per node, fully automated: image pushed to ECR, applied with kubectl, no helm needed) or sidecar (per-pod; your apps get a rendered snippet, never an automatic restart). <code>--eks-sample</code> builds a small test cluster plus a demo app generating continuous pod-to-pod HTTP. K8s sensors register into the same project as the VM sensors and follow the same tool path. For an existing cluster the deploy creates the KVO Kubernetes presence first and the DaemonSet registers with that presence's key; a cluster inside the CloudLens VPC is pointed at the vController's private address.</li>
+            <li><code>--vpb-rails mirror,k8s</code>: which areas get a vPB of their own. KVO allows one cloud config per Cloud-to-Device Link, so mirrored VMs and Kubernetes pods cannot share a vPB ingress port. The stack vPB serves the first area; the deploy launches, adopts and wires one more vPB per further area (tagged <code>cloudlens:stack</code> / <code>cloudlens:vpb-rail</code>, swept by the teardown). Default: every enabled area.</li>
+            <li><code>--discover</code> (with <code>--discover-regions</code> and <code>--discover-accounts self|organization</code>): find the VPCs to tap instead of naming them. Scans for running instances carrying the discovery tag, proposes the collector placement per VPC, takes every complete proposal as a <code>--source-vpc</code> spec, writes <code>inventory/discovered.json</code> and a replayable profile per account and region. Read-only.</li>
+          </ul>
+          <p class="muted">A tapped VPC that is not the CloudLens VPC needs a route to the manager and KVO on 443 and to the tool from the collector egress subnet (VPC peering or Transit Gateway); the run states exactly that when it applies.</p>
+          <pre><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- \
+  --tapping both \
+  --source-vpc-id vpc-0workloads1 \
+  --collector-zone us-east-1a \
+  --collector-mgmt-subnet subnet-aaa --collector-ingress-subnet subnet-bbb --collector-egress-subnet subnet-ccc</code></pre>
+        </div>
+
+        <div class="prereq-card">
+          <h3>&#128274; Private subnets and no public IPs</h3>
+          <p>Many enterprises forbid Elastic IPs on workload subnets. Set <code>AssignPublicIp</code> to <code>no</code> (or pass <code>--no-public-ip</code>) and no EIPs are created. The stack outputs private IPs and you reach the UIs over VPN, Direct Connect, or VPC peering.</p>
+          <div class="callout callout-warn">
+            <strong>The subnet still needs outbound internet.</strong> A NAT gateway or VPC endpoints are required so the Marketplace AMIs can activate and the vPB first-boot bootstrap can run. With no egress the instances launch but never finish initializing, and the stack still reports success.
+          </div>
+        </div>
+
+        <div class="prereq-card">
+          <h3>&#128273; SSH key pair: use an existing one or have it created</h3>
+          <p>The Launch Stack form asks for a <code>KeyPairAction</code>:</p>
+          <ul>
+            <li><strong>Use an existing key pair</strong> (default): pick it from the <code>KeyPairName</code> dropdown, which lists the key pairs in that region</li>
+            <li><strong>Create a new key pair for me</strong>: the stack creates <code>&lt;StackName&gt;-key</code>, EC2 stores the private key in SSM Parameter Store, and the stack outputs the exact command to download it. AWS still requires a value in the <code>KeyPairName</code> dropdown: pick any entry, it is ignored</li>
+          </ul>
+          <p class="muted">If that dropdown is empty the account has no key pairs at all: create one in the EC2 console first, or use the CLI installer, which lists the key pairs in your region and lets you pick one or create a new one.</p>
+          <pre><code># Download the auto-created private key (the stack prints this command)
+aws ssm get-parameter --name /ec2/keypair/&lt;key-pair-id&gt; --region &lt;region&gt; \
+  --with-decryption --query Parameter.Value --output text &gt; my-key.pem &amp;&amp; chmod 400 my-key.pem</code></pre>
+        </div>
+
+
+
+      </div>
+        </details>
+      </div>
+    </section>
+
+
+    <!-- 1.06 WHAT HAPPENS DURING DEPLOYMENT -->
+    <section id="deploy-progress" class="prereq-section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">What happens after you click Create</span></summary>
+          <div class="sc-body">
+        
+        <p class="lede">CloudFormation builds in dependency order, so resources appear in waves rather than all at once. Timings below are from a real deploy of vController plus three test VMs in us-east-1. Watch it live on the <strong>Events</strong> tab, or the <strong>Timeline view</strong> for a Gantt chart.</p>
+
+        <ol class="deploy-timeline">
+          <li>
+            <span class="dt-time">0:00</span>
+            <div>
+              <strong>Stack accepted</strong>
+              <p>Status goes <code>CREATE_IN_PROGRESS</code>. Nothing exists yet.</p>
+            </div>
+          </li>
+          <li>
+            <span class="dt-time">0:18</span>
+            <div>
+              <strong>Network foundation</strong>
+              <p>VPC, then the internet gateway and its attachment. Skipped entirely if you supplied an existing VPC.</p>
+            </div>
+          </li>
+          <li>
+            <span class="dt-time">0:23</span>
+            <div>
+              <strong>Subnets and routing</strong>
+              <p>The mgmt, data, and tool subnets appear together, then their route table associations. Also the security groups.</p>
+            </div>
+          </li>
+          <li>
+            <span class="dt-time">0:39</span>
+            <div>
+              <strong>Elastic IP headroom (CLI only)</strong>
+              <p><code>deploy-stack.sh</code> checks the Elastic IP quota (Phase 4b) before it creates the stack and names the addresses to free. <strong>This is the gate:</strong> a shortfall stops the run before any instance is launched. A stack launched from the Launch Stack button has no such check and rolls back on the last address instead. See <a href="#faq">Common issues</a>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="dt-time">0:43</span>
+            <div>
+              <strong>Instances launch</strong>
+              <p>vController, then KVO and vPB if selected, plus any test workloads. They start in parallel, so this is one wave rather than three.</p>
+            </div>
+          </li>
+          <li>
+            <span class="dt-time">0:57</span>
+            <div>
+              <strong>Elastic IPs attached</strong>
+              <p>Addresses were allocated earlier; here they are associated with the running instances.</p>
+            </div>
+          </li>
+          <li class="dt-done">
+            <span class="dt-time">1:07</span>
+            <div>
+              <strong>CREATE_COMPLETE</strong>
+              <p>Infrastructure is done. Read the <strong>Outputs</strong> tab for UI URLs, SSH commands, and the test VM addresses.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="callout callout-warn">
+          <strong>CREATE_COMPLETE is not "ready to log in".</strong> CloudFormation finishes when the EC2 instances are running, but the CloudLens appliances are still booting. Allow roughly <strong>15 minutes</strong> before the vController UI responds, and <strong>10 to 15 minutes</strong> before vPB accepts SSH on port 9022. A full stack with KVO and vPB takes longer to reach CREATE_COMPLETE than the single-component timing above.
+        </div>
+
+        <p class="muted">If the stack rolls back, open the Events tab and sort oldest first: the first <code>CREATE_FAILED</code> row is the real cause, everything after it is cleanup.</p>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1.1 FULL STACK ONE-COMMAND DEPLOY -->
+    <section id="full-stack" class="full-stack-section">
+      <div class="container">
+        <h2>One command, full stack</h2>
+        <p class="lede">vController, KVO, and vPB plus sensors. End to end. From a single paste.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre id="full-stack-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash</code></pre>
+          <button class="copy-btn" data-copy="full-stack-cmd" type="button" aria-label="Copy curl command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Prompts for region and key pair, shows the Marketplace subscribe link for each AMI and waits for you to confirm (AWS has no API to accept terms), deploys the stack, waits for initialization, licenses and adopts into KVO, installs sensors, wires the vPB path and the mirror, then proves the traffic path. Run from AWS CloudShell or any machine with the AWS CLI. Run <code>--doctor</code> first to find every gap before anything is built.</p>
+        <p class="full-stack-note"><strong>One network, every appliance.</strong> The full stack builds a single VPC with management, data and tool subnets and puts the vController, the KVO and the vPB in it; nothing here ever builds a second network. To add an appliance later beside an existing deployment, read the three ids the stack prints in its Outputs, <code>SharedVpcId</code>, <code>SharedSubnetId</code> and <code>SharedSecurityGroupId</code> (one <code>JoinThisNetwork</code> line carries all three), and hand them to a single-product Launch Stack button as <code>ExistingVpcId</code>, <code>ExistingSubnetId</code> and <code>ExistingSecurityGroupId</code>, or to the command line as <code>--existing-vpc-id</code>. Every single-product stack now prints the same three ids, so a vController launched on its own can have a KVO or vPB placed beside it instead of in a VPC of its own.</p>
+
+        <div class="full-stack-paths">
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128640;</span> Bash (recommended)</h4>
+            <p>One paste, end to end. Best for: trying it the first time, or onboarding a new customer.</p>
+          </div>
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128230;</span> Terraform Stack Module</h4>
+            <p>Single command, vController plus KVO and vPB. Best for: IaC pipelines and repeatable infra.</p>
+<pre><code>cd deploy/terraform &amp;&amp; terraform init &amp;&amp; terraform apply \
+  -var key_name=my-keypair -var deploy_kvo=true -var deploy_vpb=true</code></pre>
+            <p class="hint"><a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/terraform" target="_blank" rel="noopener">Browse the Terraform code on GitHub &rarr;</a></p>
+          </div>
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128214;</span> Printable Runbook</h4>
+            <p>Executive-friendly PDF guide. Best for: customer CTO, procurement, training.</p>
+            <a class="btn btn-primary" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/raw/main/docs/CloudLens_Stack_Deployment_Runbook.pdf" target="_blank" rel="noopener">Download Runbook</a>
+          </div>
+        </div>
+
+        <h3 id="full-stack-teardown">One command back down</h3>
+        <p class="lede">Same discipline in reverse. It removes what this deployment created, and nothing else.</p>
+
+        <p class="full-stack-note"><strong>1. See what is loose first.</strong> Read-only, deletes nothing: the stack, what it left behind, and what that is costing. Put your stack name and region in.</p>
+        <div class="full-stack-cmd-wrap">
+          <pre id="teardown-audit-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/teardown-stack.sh | bash -s -- --stack-name YOUR-STACK --region YOUR-REGION --orphans</code></pre>
+          <button class="copy-btn" data-copy="teardown-audit-cmd" type="button" aria-label="Copy the audit command">Copy</button>
+        </div>
+
+        <p class="full-stack-note"><strong>2. Tear it down.</strong> Audits again, shows what it found, and asks you to confirm before deleting. If the stack has a KVO, the script then lists the licences it holds and offers to release them before anything is deleted (default yes on a terminal; <code>--release-licences</code> answers it without one): they come back while the KVO is alive and never afterwards, and the teardown is confirmed first so licences are only stripped from a KVO you have already chosen to destroy. Only a release that leaves the KVO clear skips the licence-loss confirmation; anything else is explained and the typed stack name is still required. The UI route remains: release them yourself first under Settings &gt; Product Licensing &gt; Deactivate licenses, then run the teardown.</p>
+        <div class="full-stack-cmd-wrap">
+          <pre id="teardown-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/teardown-stack.sh | bash -s -- --stack-name YOUR-STACK --region YOUR-REGION</code></pre>
+          <button class="copy-btn" data-copy="teardown-cmd" type="button" aria-label="Copy the teardown command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Deleting the CloudFormation stack on its own is not enough, and that surprises people. The Marketplace AMIs set <code>DeleteOnTermination=false</code>, so on any stack launched before 15 September 2026 the root volumes survive as <code>available</code> and keep billing; the templates now override that, and this script sweeps such volumes either way. KVO creates the collector Auto Scaling group and its security groups outside CloudFormation, so the stack cannot see them, and a VPC still holding them cannot be deleted. CloudFormation can then report <code>DELETE_COMPLETE</code> and still leave the whole network standing. This script first terminates any extra vPB the deploy launched per area (<code>--vpb-rails</code>, tagged <code>cloudlens:stack</code> and <code>cloudlens:vpb-rail</code>) and releases their Elastic IPs, because they share the stack security group and a running one leaves the stack delete in DELETE_FAILED. It then deletes the stack and sweeps what it can attribute to it: the volumes, the security groups, the collector Auto Scaling group and its launch templates, the mirror sessions KVO cut from each tapped workload to those collectors (first: a live session keeps AWS from deleting its target and filter, and deleting one stops only the mirror copies), the mirror targets and filter, and the resources the deploy stamped inside a customer VPC. If the VPC itself outlives the stack, run <code>--orphans</code> afterwards to see what is still standing, and remove the VPC by hand.</p>
+
+        <p class="full-stack-note"><strong>It only removes what your deployment built.</strong> Nothing is deleted unless AWS itself ties it to your stack, by stack membership, by living in the VPC that stack created, or by an owner tag naming it. Anything without that evidence is reported and left alone, because in a shared account "it was unattached" is not proof of ownership. In a pre-existing VPC (<code>--existing-vpc-id</code>) the VPC-membership rule is switched off: the VPC itself and anything the deploy did not stamp are left alone, and only the resources the deploy and its KVO tagged inside it are swept. Stack name and region are yours to pass, so the same command is safe in any account.</p>
+
+        <p class="full-stack-note">Add <code>--orphans</code> to audit without deleting, <code>--dry-run</code> to print every command it would run, or <code>--sweep-only</code> to clean up after a stack that is already gone. Nothing is removed without an explicit confirmation, or <code>--yes</code> in a pipeline.</p>
+      </div>
+    </section>
+
+    <!-- 1.15 TEST FIXTURE: 3 disposable workload VMs for SE demos / verification -->
+    <section id="test-fixture" class="full-stack-section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Verify it end-to-end on disposable VMs</span></summary>
+          <div class="sc-body">
+        
+        <p class="lede">For SE demos or first-call verification: stand up 3 throwaway workload EC2 instances (Ubuntu 22.04 + RHEL 9 + Windows Server 2022) tagged with a discovery tag, then run the stack with the matching tag flags. Proves sensors install on every supported OS in one pass.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre><code id="test-fixture-cmd"># Simplest: let the stack launch its own throwaway workloads, tagged with the discovery tag
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- --test-vms ubuntu,rhel,windows
+
+# Or stand the 3 instances up first with a custom tag (default: monitoring=enabled), then deploy against that tag
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/scripts/deploy-test-workload-vms.sh | bash
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- --discovery-tag-key monitoring --discovery-tag-value enabled
+
+# Cleanup: the fixture script prints the exact terminate-instances command for its three instances;
+# --test-vms workloads are part of the stack and go with the teardown</code></pre>
+          <button type="button" class="copy-btn" data-copy="test-fixture-cmd" aria-label="Copy command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">The fixture launches three instances (Ubuntu 22.04, RHEL 9, Windows Server 2022) tagged <code>monitoring=enabled</code> by default with an <code>os</code> tag per platform; override the pair with <code>TESTVMS_TAG_KEY</code> / <code>TESTVMS_TAG_VALUE</code> to mirror a customer's convention. <code>--test-vms</code> takes an optional count per OS (<code>ubuntu:3,rhel:2,windows</code>, 1 to 10 each); the Windows VM needs <code>--windows-instance-profile</code> with AmazonSSMManagedInstanceCore or the sensor step cannot reach it. Total round trip: about 25 to 30 minutes.</p>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1.2 DOCKER PATH (Tier 3 deep-link target) -->
+    <section id="docker" class="full-stack-section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Run from Docker</span></summary>
+          <div class="sc-body">
+        
+        <p class="lede">A ready-built image with Ansible, the AWS SDKs, the Session Manager plugin and pywinrm. Works from your laptop, a CI runner, or any container host.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre id="docker-cmd"><code>docker run --rm -it --platform linux/amd64 \
+  -v "$(pwd)/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$(pwd)/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION \
+  ghcr.io/keysight-tech/cloudlens-ansible-aws:latest</code></pre>
+          <button class="copy-btn" data-copy="docker-cmd" type="button" aria-label="Copy docker run command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Run it from the folder that holds <code>customer_input.yaml</code>; discovery uses the <code>aws:</code> settings in it, exactly like the CloudShell quickstart. AWS credentials come in as environment variables (<code>AWS_SESSION_TOKEN</code> only for temporary ones), or use <code>-e AWS_PROFILE -v "$HOME/.aws:/root/.aws:ro"</code>. Windows instances are reached over SSM, so no WinRM password is needed; <code>files/</code> is only for a pre-staged Windows installer and can stay empty. Only the key file is mounted, not all of <code>~/.ssh</code>: a mounted <code>~/.ssh/config</code> is ignored inside the container. The container exits non-zero when the credentials fail, when no instance matches, or when a host fails. Add <code>-v "$(pwd)/logs:/work/logs"</code> to keep <code>ansible.log</code>.</p>
+
+        <div class="full-stack-paths">
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128230;</span> Image registry</h4>
+            <p>Rebuilt, smoke-tested and published to <code>ghcr.io/keysight-tech/cloudlens-ansible-aws</code> whenever a file in the image changes on <code>main</code>. Every build is also tagged <code>main-&lt;sha&gt;</code>, so a pipeline can pin one.</p>
+            <a class="btn btn-secondary" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/pkgs/container/cloudlens-ansible-aws" target="_blank" rel="noopener">View on ghcr.io</a>
+          </div>
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128295;</span> Build locally</h4>
+            <p>Prefer to build your own image instead of pulling? The Dockerfile is in the repo root.</p>
+<pre><code>git clone https://github.com/Keysight-Tech/cloudlens-ansible-aws.git
+cd cloudlens-ansible-aws
+docker build -t cloudlens-ansible-aws .</code></pre>
+          </div>
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#129302;</span> CI/CD pattern</h4>
+            <p>GitHub Actions, GitLab CI, Jenkins and CodeBuild have no terminal, so drop <code>-it</code>, and pin a <code>main-&lt;sha&gt;</code> tag instead of <code>latest</code>:</p>
+            <pre><code>docker run --rm --platform linux/amd64 \
+  -v "$PWD/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$PWD/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION \
+  ghcr.io/keysight-tech/cloudlens-ansible-aws:main-&lt;sha&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- WATCH IT DEPLOY: interactive console (iframed, self-contained) -->
+    <section id="watch-live" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Watch it deploy</h2>
+          <p class="lede">Pick a path and run it, the fabric diagram wires itself up as each step completes, with the plain-English narration and the raw output alongside. This is a live visualization of the real sequences; the actual deploy runs in your CloudShell.</p>
+        </header>
+        <div class="live-embed">
+          <iframe id="clc-frame" src="console.html?embed=1&amp;v=2" title="CloudLens deployment console" loading="lazy"></iframe>
+        </div>
+        <p class="lede" style="margin-top:1rem;font-size:.95rem">Prefer it full-screen? <a href="console.html">Open the full console &rarr;</a></p>
+        <div class="card-grid" style="margin-top:1.75rem">
+          <article class="card">
+            <h3>Run the console on your own machine</h3>
+            <p>The page above is a replay. The real one is a program you start next to your own AWS credentials, and it drives the same <code>deploy-stack.sh</code> this site hands you for CloudShell. One command:</p>
+            <pre style="margin:0 0 12px;padding:14px 16px;border-radius:14px;overflow-x:auto;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.5px;line-height:1.55;box-shadow:inset 0 2px 6px oklch(0% 0 0 / .35)"><code style="background:transparent;box-shadow:none;padding:0;color:inherit;font-family:inherit;white-space:pre">git clone https://github.com/Keysight-Tech/cloudlens-ansible-aws.git
+cd cloudlens-ansible-aws/console
+python3 -m cloudlens_console</code></pre>
+            <p>It opens <code>http://localhost:8760</code> with six screens on the automation: pre-flight checks with the fix beside each failure, a wizard that ends in a plan you can read before anything runs, the deploy as it happens including the questions it asks you, a read-only view of a stack that is already up, KVO licensing, and a teardown that makes you type the stack name back. Python 3.9+ plus the AWS CLI, <code>bash</code> and <code>ssh</code>, which every machine that already runs this automation has; nothing to install.</p>
+            <p>It binds loopback only and uses your shell&rsquo;s AWS identity, so nothing is hosted and no credential leaves the machine. What the wizard writes is a profile file the CLI replays with one flag, which means every run you click through reproduces in a terminal.</p>
+            <p><a href="console.html">Open the console page &rarr;</a> &nbsp;&#183;&nbsp; <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/console/README.md" target="_blank" rel="noopener">Console README &rarr;</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <script>window.addEventListener("message",function(e){if(e&&e.data&&typeof e.data.clc==="number"){var f=document.getElementById("clc-frame");if(f)f.style.height=(e.data.clc+8)+"px";}});</script>
+
+    <!-- 1.5 GET STARTED IN 5 STEPS -->
+    <section id="start-here" class="steps-section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Get started in 5 steps</h2>
+          <p class="lede">Most deployments under 50 instances complete in 5 to 10 minutes.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">1</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9745;</span>
+                <span class="step-title">Check prerequisites</span>
+                <span class="step-time">2 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>You need these in place before deploying:</p>
+                <ul>
+                  <li>AWS account with EC2 and CloudFormation permissions in your target region</li>
+                  <li>CloudLens vController (formerly CLMS) deployed and reachable from your target instances</li>
+                  <li>A project key from vController (Settings, Projects, API Keys)</li>
+                  <li>An EC2 key pair (for SSH targets) or SSM enabled (for Windows targets)</li>
+                </ul>
+                <p class="callout">If you do not have vController deployed yet, use the <a href="#prereq-deploys">Launch vController button above</a>.</p>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">2</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#127991;</span>
+                <span class="step-title">Tag your EC2 instances</span>
+                <span class="step-time">5 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>The deployment discovers instances by one tag. Apply <code>cloudlens=yes</code> to every target instance; the other two are optional:</p>
+                <table class="step-table">
+                  <thead><tr><th>Tag</th><th>Value</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>cloudlens</code></td><td><code>yes</code> (required: the discovery tag for both the sensor and the mirror paths)</td></tr>
+                    <tr><td><code>os</code></td><td>optional: <code>ubuntu</code>, <code>rhel</code> or <code>windows</code>. Without it the OS is read from what AWS reports, and Linux hosts it cannot name are probed</td></tr>
+                    <tr><td><code>env</code></td><td>optional grouping: <code>prod</code>, <code>dev</code> or <code>test</code></td></tr>
+                  </tbody>
+                </table>
+                <p>Tag a single instance:</p>
+<pre><code>aws ec2 create-tags --resources i-0123456789abcdef0 \
+  --tags Key=cloudlens,Value=yes Key=os,Value=ubuntu Key=env,Value=prod</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">3</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9881;</span>
+                <span class="step-title">Build your config file</span>
+                <span class="step-time">1 minute</span>
+              </summary>
+              <div class="step-body">
+                <p>Use the wizard below to fill the fields and download <code>customer_input.yaml</code>.</p>
+                <p><a class="btn btn-primary inline-btn" href="#wizard">Jump to wizard &darr;</a></p>
+                <p class="callout">Tip: the wizard shows the YAML rendering live as you type. Each field has inline help so you know exactly what to enter.</p>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">4</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#128640;</span>
+                <span class="step-title">Deploy</span>
+                <span class="step-time">5 to 60 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>Place your downloaded <code>customer_input.yaml</code> in your working directory, then pick one of the three deploy paths.</p>
+                <div class="step-paths">
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#127760;</span> Tier 1: CloudFormation</h4>
+                    <p>One click. No local tools. Best for: trying it for the first time.</p>
+                    <a class="btn btn-primary inline-btn" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https%3A%2F%2Fkeysight-cloudlens-templates.s3.us-east-1.amazonaws.com%2Faws%2Fstack.yaml&amp;stackName=cloudlens-stack" target="_blank" rel="noopener">Launch Stack</a>
+                  </div>
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#9729;</span> Tier 2: CloudShell</h4>
+                    <p>Already authenticated. One curl command. Best for: most customers.</p>
+<pre><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/quickstart.sh | bash</code></pre>
+                  </div>
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#128011;</span> Tier 3: Docker</h4>
+                    <p>The same image every run. Best for: CI or repeat deployments. Details in <a href="#docker">Run from Docker</a>.</p>
+<pre><code>docker run --rm -it --platform linux/amd64 \
+  -v "$(pwd)/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$(pwd)/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION \
+  ghcr.io/keysight-tech/cloudlens-ansible-aws:latest</code></pre>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">5</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9989;</span>
+                <span class="step-title">Verify in vController</span>
+                <span class="step-time">2 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>Open your vController web UI and confirm:</p>
+                <ul>
+                  <li>Each tagged instance appears as a registered sensor (under Sensors)</li>
+                  <li>Custom tags from your config match what you see in vController</li>
+                  <li>Sensors show as connected and reporting</li>
+                </ul>
+                <p class="callout">Stuck? See the troubleshooting section below or the full <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">troubleshooting docs</a>.</p>
+              </div>
+            </details>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE WIZARD -->
+    <section id="wizard" class="section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Build your customer_input.yaml</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p>Fill in four fields. Download the file. Run quickstart. That is the whole flow.</p>
+        </header>
+        <div class="wizard-grid">
+          <form class="wizard" id="wizard-form" autocomplete="off">
+            <div class="step" data-step="1">
+              <div class="step-head"><span class="step-num">1</span><h3>CloudLens vController</h3></div>
+              <label for="clms-ip">vController IP or FQDN</label>
+              <input id="clms-ip" name="clms_ip" type="text" placeholder="10.0.1.10 or vcontroller.example.com" value="10.0.1.10" required />
+              <details class="field-help">
+                <summary>Where do I find this?</summary>
+                <p>The IP or hostname of your vController deployment. You can find it in the AWS console under the vController EC2 instance details, or in the Outputs of your CloudFormation stack.</p>
+              </details>
+            </div>
+            <div class="step" data-step="2">
+              <div class="step-head"><span class="step-num">2</span><h3>Project key</h3></div>
+              <label for="project-key">vController project API key</label>
+              <div class="input-row">
+                <input id="project-key" name="project_key" type="password" placeholder="paste from vController UI" value="" required />
+                <button type="button" class="icon-btn small" id="toggle-key" aria-label="Show or hide key" title="Show or hide key">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <details class="field-help">
+                <summary>Where do I find this?</summary>
+                <p>In the vController web UI: Settings, Projects, API Keys, copy the key for the project you want sensors to register under.</p>
+              </details>
+            </div>
+            <div class="step" data-step="3">
+              <div class="step-head"><span class="step-num">3</span><h3>Custom tags</h3></div>
+              <label for="tags">Tags applied to sensors</label>
+              <input id="tags" name="tags" type="text" placeholder="Env=AWS Region=us-east-1 Customer=Acme" value="Env=AWS Region=us-east-1 Customer=Acme" />
+              <details class="field-help">
+                <summary>What does this do?</summary>
+                <p>These tags are attached to each registered sensor and visible in vController. Use them to filter and group sensors (for example: Customer=Acme, Region=us-east-1). Space-separated key=value pairs.</p>
+              </details>
+            </div>
+            <div class="step" data-step="4">
+              <div class="step-head"><span class="step-num">4</span><h3>Regions</h3></div>
+              <label for="rgs">AWS regions to scan (comma-separated)</label>
+              <input id="rgs" name="regions" type="text" placeholder="us-east-1, us-west-2" value="us-east-1" />
+              <details class="field-help">
+                <summary>What goes here?</summary>
+                <p>The AWS regions the deployment scans for tagged EC2 instances. List one or more, comma-separated. Defaults to us-east-1.</p>
+              </details>
+              <div class="connection-mode">
+                <label for="mode">Windows connection mode</label>
+                <select id="mode" name="mode">
+                  <option value="ssm">ssm (SSM Session Manager, no inbound ports)</option>
+                  <option value="winrm">winrm (ports 5985/5986 must be open)</option>
+                </select>
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-primary" id="download-yaml">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download customer_input.yaml
+              </button>
+              <button type="button" class="btn btn-secondary" id="copy-curl">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy quickstart command
+              </button>
+            </div>
+            <p class="hint" id="copy-feedback" aria-live="polite"></p>
+            <aside class="next-steps" id="wizard-next-steps">
+              <h4>Once you have customer_input.yaml</h4>
+              <ol>
+                <li>Save the file to your working directory</li>
+                <li>Choose a deploy path above (CloudFormation, CloudShell, or Docker)</li>
+                <li>The deploy command will pick up your customer_input.yaml automatically</li>
+              </ol>
+            </aside>
+          </form>
+          <aside class="preview" aria-label="Live YAML preview">
+            <div class="preview-head">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <em>customer_input.yaml</em>
+            </div>
+            <pre><code id="yaml-preview" class="lang-yaml"></code></pre>
+          </aside>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE -->
+    <section id="architecture" class="section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Live architecture flow</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p>A single Ansible control point authenticates to AWS, discovers EC2 instances by tag, and routes each host to the right OS lane. The CloudLens sensor on each EC2 instance mirrors traffic (mirror / VXLAN) to the vPB, which forwards to your monitoring tool. Every sensor self registers with vController on first start.</p>
+        </header>
+        <div class="diagram-frame">
+          <object data="assets/architecture-diagram.svg" type="image/svg+xml" aria-label="CloudLens AWS architecture diagram"></object>
+        </div>
+        <p class="caption">Flow: CloudLens sensor on EC2 to mirror / VXLAN to vPB to monitoring tool. The dotted line shows sensor registration traffic back to vController.</p>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. SCALING VISUALIZER -->
+    <section id="scaling" class="section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">How does it scale?</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p>Drag the slider to see the estimated deployment time for your fleet size. The bands and times are the ones in <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/docs/SCALING.md" target="_blank" rel="noopener">docs/SCALING.md</a>: the readout follows its seven bands and the bars group them at 50, 800, 2,000 and 10,000 instances. Forks is the Ansible <code>forks</code> setting: the deploy picks 20 up to 50 instances, 50 up to 500, 200 up to 2,000 and 500 per shard beyond, <code>deploy/tuned-ansible.cfg</code> sets <code>forks = 200</code> as the playbook default, and <code>--forks</code> on <code>ansible-playbook</code> overrides a single run. Above 2,000 instances <code>deploy/shard.sh</code> splits the inventory into shards of 500 and runs one playbook per shard in parallel.</p>
+        </header>
+        <div class="scaling">
+          <div class="scaling-controls">
+            <label for="vm-count">Number of instances</label>
+            <input id="vm-count" type="range" min="1" max="15000" step="1" value="100" />
+            <div class="scale-readout">
+              <div class="readout">
+                <span class="readout-label">Instances</span>
+                <strong id="vm-readout">100</strong>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Forks</span>
+                <strong id="forks-readout">50</strong>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Sharded</span>
+                <strong id="sharded-readout">No</strong>
+              </div>
+              <div class="readout big">
+                <span class="readout-label">Estimated time</span>
+                <strong id="time-readout">10 to 20 min</strong>
+              </div>
+            </div>
+          </div>
+          <div class="scale-bars" role="list">
+            <div class="bar" role="listitem" data-band="1-50"><div class="fill"></div><span>1 to 50</span><em>5 to 10 min</em></div>
+            <div class="bar" role="listitem" data-band="50-500"><div class="fill"></div><span>51 to 800</span><em>10 to 30 min</em></div>
+            <div class="bar" role="listitem" data-band="500-2000"><div class="fill"></div><span>801 to 2,000</span><em>30 to 60 min</em></div>
+            <div class="bar" role="listitem" data-band="2000-10000"><div class="fill"></div><span>2,001 to 10,000</span><em>1 to 4 hr, sharded</em></div>
+            <div class="bar" role="listitem" data-band="10000+"><div class="fill"></div><span>10,000+</span><em>4+ hr, sharded</em></div>
+          </div>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. VERIFIED RESULTS -->
+    <section id="verified" class="section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Verified against real AWS</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p>A full 3-component stack was launched via CloudFormation in us-east-1 and reached CREATE_COMPLETE, then the full pipeline was proven end to end: KVO licensing, vController and vPB adoption, 3-OS sensor registration, and agentless AWS mirror sessions. On 2026-10-07 the same pipeline was proven in an environment it did not build: an existing 10.60/16 VPC with three subnets, two pre-existing tagged workloads and an existing EKS cluster, deployed with the <code>--existing-*</code> flags, <code>--eks-cluster</code> and <code>--vpb-rails mirror,k8s</code>. 5,516 GRE packets reached the tool from the mirror and stack-vPB paths and 3,929 passed on the Kubernetes vPB with pod-to-pod HTTP inside its tunnel.</p>
+        </header>
+        <div class="metrics-grid">
+          <div class="metric">
+            <strong>3 / 3</strong>
+            <span>Stack components live</span>
+            <em>vController, KVO, vPB</em>
+          </div>
+          <div class="metric accent">
+            <strong>CREATE_<br>COMPLETE</strong>
+            <span>CloudFormation status</span>
+            <em>Region us-east-1</em>
+          </div>
+          <div class="metric">
+            <strong>3 AMIs</strong>
+            <span>Correct Marketplace AMIs</span>
+            <em>t3.xlarge / c5.2xlarge / t3.xlarge</em>
+          </div>
+          <div class="metric">
+            <strong>End&nbsp;to&nbsp;end</strong>
+            <span>Pipeline proven</span>
+            <em>Licensing, adoption, sensors, mirroring</em>
+          </div>
+        </div>
+
+        <div class="results-table" role="region" aria-label="Verified scenarios">
+          <table>
+            <thead><tr><th>Component</th><th>Result</th><th>Instance type</th></tr></thead>
+            <tbody>
+              <tr><td>CloudLens vController (control plane)</td><td><span class="pill ok">CREATE_COMPLETE</span></td><td>t3.xlarge</td></tr>
+              <tr><td>Vision Orchestrator (KVO)</td><td><span class="pill ok">CREATE_COMPLETE</span></td><td>c5.2xlarge</td></tr>
+              <tr><td>Virtual Packet Broker (vPB)</td><td><span class="pill ok">CREATE_COMPLETE</span></td><td>t3.xlarge</td></tr>
+              <tr><td>Full stack (stack.yaml)</td><td><span class="pill ok">3/3 live in us-east-1</span></td><td>Shared VPC</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: PRODUCT CONFIGURATION (one-time) -->
+    <section id="configuration" class="section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">vController configuration (one-time)</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">Once CloudFormation or Terraform finishes, configure the Keysight products via their web UIs. One-time setup, about 15 minutes end to end. vController was formerly named CLMS.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <span class="num-badge">1</span>
+            <h3>Accept the KVO EULA</h3>
+            <p>KVO blocks all access, including the API, until the EULA is accepted. Open <code>https://&lt;kvo-ip&gt;</code>, read the Keysight Software EULA, click <strong>Agree</strong>, then log in with <code>admin / admin</code>.</p>
+            <div class="callout-warning">By hand this is a browser step. The deploy accepts it for you in the licensing phase (<code>scripts/kvo_license.py --accept-eula</code>, a legal acceptance the script states before it does it) and activates your codes with <code>--kvo-codes CODE[,QTY]</code>; the adoption phase then uses the same acceptance.</div>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">2</span>
+            <h3>Activate licenses on KVO</h3>
+            <p>Navigate to <strong>Settings, Product Licensing, Activate</strong>. Three licenses must be enabled: <code>vPB Advanced</code>, <code>CloudLens Enterprise</code>, and <code>KVO perpetual</code>. If the license server is unreachable, copy the offline activation key from your Keysight portal.</p>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">3</span>
+            <h3>Adopt vController and provision the key</h3>
+            <p>From KVO: <strong>Inventory, CloudLens Manager, Discover</strong>. Enter a name, the vController private IP and the credentials of a KVO user created on the vController (a non-admin user; the deploy posts it to <code>/cloudlens/api/v1/admin/kvo_users</code>), never the <code>admin</code> factory login, and <strong>commit the change request</strong> KVO raises. Status must turn <strong>CONNECTED</strong>.</p>
+            <p>Then create the Cloud Config, <strong>Visibility Fabric, Cloud Configs, New, Custom Cloud</strong>. This provisions the real project on the vController and returns the sensor key; skip it and the key is a phantom that won't register sensors.</p>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">4</span>
+            <h3>Adopt the vPB into KVO</h3>
+            <p>SSH to the vPB on port <code>9022</code> (not 22) with the EC2 key pair, run <code>sudo vpb</code>, point the vPB at the KVO licence server first, then enter the <code>kvo</code> context. It is an <strong>interactive context</strong>, not flat commands:</p>
+            <pre data-lang="vpb-cli"><code>CloudLensVPB# license server &lt;kvo-private-ip&gt; type advanced
+CloudLensVPB# kvo
+CloudLensVPB-kvo# ip &lt;kvo-private-ip&gt;
+CloudLensVPB-kvo# port 443
+CloudLensVPB-kvo# enable      # prints "KVO enabled"
+CloudLensVPB-kvo# exit</code></pre>
+            <div class="callout-warning">Running <code>kvo ip &lt;x&gt;</code> / <code>kvo enable</code> as flat commands does not enable KVO. You must enter the context first.</div>
+            <p>The vPB <strong>self-announces</strong> and appears under <strong>Inventory, Devices, Auto Discovery</strong> within ~30 s. Adopt it with <strong>Control the adopted device</strong> enabled: KVO consumes a device licence and <strong>applies the vPB licence on adoption</strong> (the CLI's licence-server warning clears within about 30 seconds), the vPB comes up <strong>Online</strong>, and KVO auto-creates its Device Config. The deploy does all of this in the vPB adoption phase (<code>--from vpb</code>).</p>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">5</span>
+            <h3>Wire the vPB traffic path</h3>
+            <p>Bind the Device Config ports and connect the fabric so the vPB collects, filters, and forwards to a tool:</p>
+            <ul class="tight">
+              <li><strong>eth1 (ingress)</strong> &rarr; a <strong>Cloud-to-Device Link</strong> (L2GRE), which sets the receiving IP on the vPB.</li>
+              <li><strong>eth2 (egress)</strong> &rarr; a <strong>Tool</strong> (your analyzer / NPB).</li>
+              <li>A <strong>Monitoring Policy</strong> ties source &rarr; vPB &rarr; tool.</li>
+            </ul>
+            <p>A tapping vPB needs 3 NICs (mgmt / ingress / egress). The stack creates them whenever it builds the VPC, and in an existing VPC when you name both <code>ExistingDataSubnetId</code> and <code>ExistingToolSubnetId</code>; without both the vPB is management-only. <code>--vpb-ingress-nics</code> / <code>--vpb-egress-nics</code> add more. The deploy's path phase binds them and builds the Cloud-to-Device Link, tool and policy for you; Zone Tapping (<code>EnableZoneTapping</code>) is only the IAM opt-in that lets KVO drive VPC Traffic Mirroring.</p>
+          </article>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: PREPARING EXISTING CUSTOMER VMs -->
+    <section id="prep-vms" class="section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Preparing existing customer VMs</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">Skip this if you used the disposable test fixture, those instances are already configured. Deploying sensors to existing customer EC2 instances? Check the operator side with the doctor, then tag and prepare each target by hand.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <h3>IAM role</h3>
+            <p class="muted-note">Fix: one CLI command, Step 2</p>
+            <p>Each instance needs <code>AmazonSSMManagedInstanceCore</code> attached to its instance profile. Attach the policy to the instance's existing role, or create a role with it and attach the instance profile. The deploy's <code>--windows-instance-profile NAME</code> names the profile for the Windows test VM.</p>
+          </article>
+
+          <article class="card">
+            <h3>SSM Agent</h3>
+            <p class="muted-note">Fix: pre-installed on most images, Step 3 for RHEL</p>
+            <p>Pre-installed on Amazon Linux, Ubuntu 16.04+, Windows Server 2016+. Must be installed manually on RHEL/CentOS, commands below.</p>
+          </article>
+
+          <article class="card">
+            <h3>Tags</h3>
+            <p class="muted-note">Fix: one CLI command, Step 2</p>
+            <p>Apply <code>cloudlens=yes</code>. An <code>os</code> tag (<code>ubuntu</code>, <code>rhel</code> or <code>windows</code>) is optional: without it the OS is read from what AWS reports, and Linux hosts it cannot name are probed.</p>
+          </article>
+        </div>
+
+        <h3 class="sub-head">Step 1 - Check the operator side</h3>
+        <p>The doctor checks this machine and account (credentials, region, Marketplace subscriptions, quotas, key pair, tooling, network) and prints the exact fix for each gap. It deploys nothing:</p>
+        <pre data-lang="bash"><code>bash deploy/deploy-stack.sh --doctor --region us-east-1</code></pre>
+
+        <h3 class="sub-head">Step 2 - Prepare each target instance</h3>
+        <pre data-lang="bash"><code># Tag it so discovery finds it
+aws ec2 create-tags --resources i-0123456789abcdef0 --tags Key=cloudlens,Value=yes Key=os,Value=ubuntu Key=env,Value=prod
+# Give it the SSM policy (SSM connection path, required for Windows)
+aws iam attach-role-policy --role-name &lt;instance-role&gt; --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+# Confirm the agent registered
+aws ssm describe-instance-information --region us-east-1</code></pre>
+
+        <h3 class="sub-head">Step 3 - Manual SSM Agent install (when Instance Connect is not available)</h3>
+        <div class="info-grid">
+          <article class="card">
+            <h3>Ubuntu / Debian</h3>
+            <pre data-lang="bash"><code>sudo snap install amazon-ssm-agent --classic
+sudo systemctl enable snap.amazon-ssm-agent.amazon-ssm-agent.service
+sudo systemctl start snap.amazon-ssm-agent.amazon-ssm-agent.service</code></pre>
+          </article>
+
+          <article class="card">
+            <h3>RHEL / CentOS</h3>
+            <pre data-lang="bash"><code>sudo dnf install -y \
+  https://s3.amazonaws.com/ec2-downloads-windows/SSMAgent/latest/linux_amd64/amazon-ssm-agent.rpm
+sudo systemctl enable amazon-ssm-agent
+sudo systemctl start amazon-ssm-agent</code></pre>
+          </article>
+
+          <article class="card">
+            <h3>Windows (PowerShell admin)</h3>
+            <pre data-lang="powershell"><code># SSM Agent is pre-installed on Windows Server 2016+
+# If it is not responding, restart it:
+Restart-Service AmazonSSMAgent</code></pre>
+          </article>
+        </div>
+
+        <div class="callout-warning">After installing SSM Agent, wait 30 to 60 seconds for it to register with AWS Systems Manager. Verify with: <code>aws ssm describe-instance-information --region us-east-1</code></div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: SENSOR DEPLOYMENT -->
+    <section id="sensors" class="section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Sensor deployment via Ansible</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">Push CloudLens sensors to every tagged EC2 instance at fleet scale over SSH, SSM, or WinRM, with outbound HTTPS from each instance back to vController.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <h3>Tag targets first</h3>
+            <p>Apply the marker tag <code>cloudlens = yes</code> to every target instance; without it the deployment skips the host. The <code>os</code> tag is optional and only overrides what AWS reports about the instance:</p>
+            <table class="step-table">
+              <thead><tr><th>OS</th><th>Tag <code>os</code> (optional)</th></tr></thead>
+              <tbody>
+                <tr><td>Ubuntu / Debian</td><td><code>ubuntu</code></td></tr>
+                <tr><td>RHEL / CentOS / Amazon Linux</td><td><code>rhel</code></td></tr>
+                <tr><td>Windows Server 2016+</td><td><code>windows</code></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <h3>IAM role on every target</h3>
+            <p>Each instance needs the managed policy <code>AmazonSSMManagedInstanceCore</code> attached to its instance profile for the SSM connection path. Attach it with one CLI command and confirm the agent registered (see Preparing existing customer VMs above).</p>
+          </article>
+
+          <article class="card">
+            <h3>SSM Agent reachability</h3>
+            <p>Each instance must reach <code>ssm.&lt;region&gt;.amazonaws.com</code>, <code>ec2messages.&lt;region&gt;.amazonaws.com</code>, and <code>ssmmessages.&lt;region&gt;.amazonaws.com</code> on 443 outbound, or have a VPC endpoint to those services.</p>
+          </article>
+        </div>
+
+        <h3 class="sub-head">Run the deployment</h3>
+        <pre data-lang="bash"><code># Deploy to ALL tagged targets in the region
+bash quickstart.sh
+
+# Or run the playbook directly with your customer_input.yaml
+ansible-playbook deploy.yaml -e @customer_input.yaml</code></pre>
+        <p>The playbook invokes the CloudLens sensor installer on every matching instance in parallel, Docker or Podman on Linux, MSI on Windows. Sensors register with vController on first start.</p>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: VERIFY / MIRRORING -->
+    <section id="mirroring" class="section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Agentless AWS mirroring</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">No sensor in the guest. KVO deploys collector Service VMs and drives AWS VPC Traffic Mirroring, AWS copies traffic from every selected Nitro source ENI to the collectors, which forward it to your tool. Real AWS resources: mirror targets, filters, and one session per source ENI.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <span class="num-badge">1</span>
+            <h3>Give KVO AWS permissions</h3>
+            <p>Mirroring is KVO calling AWS on your behalf, so it needs credentials. Enable the opt-in, least-privilege Zone-Tapping policy (<code>deploy/iam/cloudlens-zonetap-policy.json</code>): greenfield with <code>EnableZoneTapping=yes</code> (CloudFormation) or <code>enable_zone_tapping="true"</code> (Terraform), brownfield with <code>scripts/kvo_enable_zonetap_iam.sh</code>.</p>
+            <div class="callout-warning">Left off, the base suite still deploys with no IAM required, important where the deploying principal can't create IAM roles.</div>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">2</span>
+            <h3>Sources must be Nitro</h3>
+            <p>AWS VPC Traffic Mirroring only taps <strong>Nitro</strong> instances, CloudLens inherits this AWS limit. t3 / m5 / c5 / r5 and newer are Nitro (confirm with <code>describe-instance-types &hellip; Hypervisor</code>). Non-Nitro hosts can't be tapped, put sensors on those. Sources are selected by the <code>cloudlens=yes</code> tag, the same tag the sensor path uses.</p>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">3</span>
+            <h3>Create a Cloud Config and a tool</h3>
+            <p>On KVO: <strong>Cloud Fabric, Cloud Configs, New, AWS</strong>. Supply the region and source VPC, the collector image (KVO resolves it by name, <code>cloudlens-vpb-svm-*</code>, at run time), the SSH key and mgmt / ingress / egress subnets, then commit, KVO deploys an auto-scaling group of collector Service VMs. Under <strong>Visibility Fabric, Tools</strong> create the destination tool (Local or Remote) the mirrored traffic is forwarded to.</p>
+          </article>
+
+          <article class="card">
+            <span class="num-badge">4</span>
+            <h3>Monitoring policy &rarr; sessions</h3>
+            <p>In KVO: <strong>Monitoring Policies, New</strong>, pick the source (the <code>cloudlens=yes</code> cloud collection) and the tool. KVO creates the Traffic Mirror target and filter, then one <strong>session per source ENI</strong>. Confirm with <code>aws ec2 describe-traffic-mirror-sessions</code> or under VPC, Traffic Mirroring.</p>
+          </article>
+        </div>
+        <p class="lede" style="margin-top:1.5rem">Mix and match, mirror the Nitro hosts agentlessly and put sensors on the rest, both land under the same vController / KVO project.</p>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: TEARDOWN -->
+    <section id="teardown" class="section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Teardown</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">Clean removal of sensors and infrastructure. Always run in this order, sensors first, infrastructure second.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <h3>Step 1 - Remove sensors</h3>
+            <pre data-lang="bash"><code># Remove sensors from all tagged targets
+bash scripts/cleanup.sh
+
+# Or run the playbook directly
+ansible-playbook cleanup.yaml -e @customer_input.yaml</code></pre>
+          </article>
+
+          <article class="card">
+            <h3>Step 2 - Destroy infrastructure</h3>
+            <p>Terraform path. Release the KVO licences first, in the KVO UI under Settings &gt; Product Licensing &gt; Deactivate licenses: once the KVO instance is destroyed the quantity still activated on it is stranded for good. Then destroy from the root you applied: <code>deploy/terraform</code> is the flat root module that <code>deploy-stack.sh --iac terraform</code> drives, <code>deploy/terraform/stack</code> the composed module shown above.</p>
+            <pre data-lang="bash"><code>cd deploy/terraform          # or deploy/terraform/stack if you applied the stack module
+terraform destroy</code></pre>
+            <p>CloudFormation path, use the teardown script rather than a bare delete-stack:</p>
+            <pre data-lang="bash"><code>bash deploy/teardown-stack.sh \
+  --stack-name cloudlens-stack \
+  --region us-east-1</code></pre>
+            <p class="muted">A bare <code>delete-stack</code> leaves the appliance root volumes billing, leaves the collector Auto Scaling group rebuilding itself, and can report <code>DELETE_COMPLETE</code> while the VPC is still standing. The script handles all three and verifies the result. See <a href="#full-stack-teardown">One command back down</a>.</p>
+          </article>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EXTRA: APPENDIX -->
+    <section id="appendix" class="section collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Appendix - reference</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p class="lede">Default credentials, network topology, and Marketplace AMIs. Keep this open in a tab during deployment.</p>
+        </header>
+
+        <div class="info-grid">
+          <article class="card">
+            <h3>Key facts that bite</h3>
+            <table class="step-table">
+              <thead><tr><th>Item</th><th>What to know</th></tr></thead>
+              <tbody>
+                <tr><td>vPB <code>kvo</code></td><td>An interactive context, enter <code>kvo</code>, then <code>ip</code> / <code>port 443</code> / <code>enable</code> / <code>exit</code>. Flat commands don't enable it.</td></tr>
+                <tr><td>vPB license</td><td>Point the vPB at KVO first (<code>license server &lt;kvo-private-ip&gt; type advanced</code>, before the <code>kvo</code> context); KVO then applies the licence on adoption from its device licences. No credit is applied by hand.</td></tr>
+                <tr><td>AWS mirroring</td><td>Nitro sources only (t3 / m5 / c5 / r5+). Non-Nitro, use sensors.</td></tr>
+                <tr><td>Source tag</td><td><code>cloudlens=yes</code> drives both the sensor and the mirror paths.</td></tr>
+                <tr><td>Key ports</td><td><code>443</code> vController / KVO API &middot; <code>7443</code> vController to KVO (in-VPC) &middot; <code>22</code> / <code>9022</code> SSH (KVO and vPB on 9022) &middot; <code>4789</code> + <code>10800-10801</code> UDP VXLAN &middot; IP protocol <code>47</code> L2GRE from the collectors.</td></tr>
+                <tr><td>After CREATE_COMPLETE</td><td>Appliances need ~15 min to initialize before the UI accepts a login.</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card">
+            <h3>Default credentials</h3>
+            <table class="step-table">
+              <thead><tr><th>Product</th><th>Username</th><th>Password</th></tr></thead>
+              <tbody>
+                <tr><td>KVO</td><td><code>admin</code></td><td><code>admin</code></td></tr>
+                <tr><td>vController</td><td><code>admin</code></td><td><code>Cl0udLens@dm!n</code></td></tr>
+                <tr><td>vPB SSH (port 9022)</td><td><code>admin</code></td><td>EC2 key pair (<code>ssh -i &lt;key&gt;.pem -p 9022 admin@&lt;vpb-ip&gt;</code>, then <code>sudo vpb</code> for the CLI)</td></tr>
+              </tbody>
+            </table>
+            <p class="muted-note">Change these on first login. Default passwords are not for production.</p>
+          </article>
+
+          <article class="card">
+            <h3>Network topology</h3>
+            <table class="step-table">
+              <thead><tr><th>Subnet</th><th>CIDR</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td>VPC</td><td><code>10.99.0.0/16</code></td><td>One shared VPC for every appliance</td></tr>
+                <tr><td>Management</td><td><code>10.99.1.0/24</code></td><td>vController, KVO, vPB mgmt interface: SSH, HTTPS, REST API</td></tr>
+                <tr><td>Data</td><td><code>10.99.11.0/24</code></td><td>vPB ingress, receives mirrored traffic</td></tr>
+                <tr><td>Tool</td><td><code>10.99.12.0/24</code></td><td>vPB egress, forwards to monitoring tools</td></tr>
+              </tbody>
+            </table>
+            <p class="muted-note">CIDRs are configurable in the CloudFormation parameters (only used when ExistingVpcId is blank).</p>
+          </article>
+
+          <article class="card">
+            <h3>Marketplace AMIs and instance types</h3>
+            <table class="step-table">
+              <thead><tr><th>Product</th><th>Instance</th></tr></thead>
+              <tbody>
+                <tr><td>vController (6.14.1)</td><td><code>t3.xlarge</code></td></tr>
+                <tr><td>KVO (3.1.0)</td><td><code>c5.2xlarge</code> only</td></tr>
+                <tr><td>vPB-KVO (3.16.0)</td><td><code>t3.xlarge</code></td></tr>
+              </tbody>
+            </table>
+            <p class="muted-note">KVO has an AWS Marketplace instance-type restriction and cannot be changed.</p>
+          </article>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6.5 FAQ / COMMON ISSUES -->
+    <section id="faq" class="faq-section section alt collapsed-sec" data-collapsed="1">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Common issues</span></summary>
+          <div class="sc-body">
+        <header class="section-head">
+          
+          <p>If something does not work, check these first.</p>
+        </header>
+
+        <div class="faq-grid">
+          <details class="faq-item">
+            <summary>My deploy stopped partway. Do I have to start over?</summary>
+            <div class="faq-body">
+              <p><strong>No.</strong> A run can stop for ordinary reasons: Ansible is not installed yet, there is nothing tagged to put a sensor on, an SSO token expires, a laptop sleeps. None of that loses the infrastructure already built.</p>
+              <p>Re-run the same command with <code>--resume</code>. It checks the real system rather than a state file: CloudFormation for the stack, the vController API, the KVO licensing API. Everything already finished is skipped and it picks up at the first unfinished step, usually in about a minute.</p>
+              <pre><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-aws/main/deploy/deploy-stack.sh | bash -s -- \
+  --region us-east-1 --stack-name cloudlens-stack --resume</code></pre>
+              <p>Related: <code>--fresh</code> runs every phase again and skips nothing; <code>--from PHASE</code> starts at a named phase (<code>stack</code>, <code>wait</code>, <code>bootstrap</code>, <code>key</code>, <code>license</code>, <code>adopt</code>, <code>sensors</code>, <code>eks</code>, <code>vpb</code>, <code>mirror</code>, <code>path</code>, <code>prove</code>); <code>--only PHASE</code> runs exactly one. Names, not numbers: the run has 18 numbered phase steps (plus 3b, 4b, 13b and 16b) and the numbers shift when a phase is added, these names do not.</p>
+              <p class="muted">Nothing in the deploy script deletes anything, including under <code>--fresh</code>. Teardown is a separate, explicitly confirmed command.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Stack rolled back: "The maximum number of addresses has been reached"</summary>
+            <div class="faq-body">
+              <p>You are out of Elastic IPs. <strong>The default quota is 5 per region</strong>, and the full stack needs 3 (one each for vController, KVO, and vPB). If the account already holds EIPs, the deploy runs for several minutes, allocates what it can, then fails on the last one and rolls the whole stack back.</p>
+              <p>The usual cause is <strong>orphaned EIPs</strong>: terminating a stack's instances from the EC2 console leaves the CloudFormation stack, and its Elastic IPs, in place. They bill hourly while attached to nothing, and they block the next deploy.</p>
+              <p>List anything unattached:</p>
+              <pre><code>aws ec2 describe-addresses --region us-east-1 \
+  --query 'Addresses[?AssociationId==`null`].[PublicIp,AllocationId,Tags[?Key==`Name`]|[0].Value]' \
+  --output table</code></pre>
+              <p>If they belong to a stack whose instances are already gone, delete the stack so it does not simply recreate them:</p>
+              <pre><code>aws cloudformation delete-stack --stack-name &lt;name&gt; --region us-east-1</code></pre>
+              <p>Otherwise release them directly:</p>
+              <pre><code>aws ec2 describe-addresses --region us-east-1 \
+  --query 'Addresses[?AssociationId==`null`].AllocationId' --output text \
+  | tr '\t' '\n' | xargs -I{} aws ec2 release-address --region us-east-1 --allocation-id {}</code></pre>
+              <p>Alternatives: <a href="https://console.aws.amazon.com/servicequotas/home/services/ec2/quotas/L-0263D0A3" target="_blank" rel="noopener">request a quota increase</a>, or deploy with no public IPs at all using <code>--no-public-ip</code> (see <a href="#deploy-options">Deployment options</a>) and reach the stack over VPN, Direct Connect, or peering.</p>
+              <p class="muted"><code>deploy-stack.sh</code> now checks this before deploying and tells you which addresses to free, so you get the message in seconds instead of after a rollback.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>I don't have vController (formerly CLMS) yet. Where do I start?</summary>
+            <div class="faq-body">
+              <p>Use the <a href="#prereq-deploys">Launch vController button</a> at the top of this page, or launch the full stack with the <a href="#prereq-deploys">Launch CloudLens Stack button above</a>. vController comes from AWS Marketplace, deploys in about 15 minutes, and is ready before you start tagging your instances. While you are there, also deploy <strong>KVO</strong> if you want centralized fleet orchestration across multiple vPB instances.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>vPB just deployed. Why can't I SSH yet?</summary>
+            <div class="faq-body">
+              <p><strong>The vPB image uses port 9022 for SSH, NOT the default port 22.</strong> Keysight CloudLens OS (KCOS) binds sshd only to <code>9022</code> on the public interface. Connections to <code>:22</code> time out forever even after the instance is fully booted.</p>
+              <p><strong>What to do:</strong> wait 10 to 15 minutes after deploy succeeds for KCOS to initialize, then:</p>
+              <pre data-lang="bash"><code>ssh -i &lt;key&gt;.pem -p 9022 admin@&lt;vpb-public-ip&gt;   # KCOS shell, EC2 key pair, no password
+sudo vpb                                # vPB CLI</code></pre>
+              <p><strong>Security group rule:</strong> make sure the security group on the vPB management ENI allows inbound TCP on port 9022. The stack template opens this automatically; if you deployed via a custom path, add the rule manually.</p>
+              <p><strong>Same vController note:</strong> the web UI on port 443 is usually ready within 60 seconds, but full system initialization (registry and project creation) takes around 15 minutes.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Inventory finds 0 instances</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> tags missing or misspelled.</p>
+              <p><strong>Fix:</strong> verify with <code>aws ec2 describe-tags --filters "Name=resource-id,Values=i-0123..."</code>. The <code>cloudlens=yes</code> tag must be present; <code>os</code> and <code>env</code> are optional.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>SSH Permission denied</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> your key pair is not on the target instance, or the wrong SSH user.</p>
+              <p><strong>Fix:</strong> use <code>ubuntu</code> for Ubuntu and <code>ec2-user</code> for RHEL/Amazon Linux, and confirm <code>ssh_key_path</code> in customer_input.yaml points at the right .pem. For no-key targets, use the SSM connection path instead.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>WinRM or SSM timeout on Windows instances</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> for the SSM path, the SSM Agent is not registered or the instance lacks the SSM IAM role; for the WinRM path, ports 5985/5986 are closed.</p>
+              <p><strong>Fix:</strong> prefer <code>windows_connection: "ssm"</code>, attach <code>AmazonSSMManagedInstanceCore</code>, and confirm the instance appears in <code>aws ssm describe-instance-information</code>.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Sensor does not appear in vController</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> wrong project key, or sensor cannot reach vController on the network.</p>
+              <p><strong>Fix:</strong> double-check the project key from the vController UI. Verify the instance can reach vController on port 443.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How long should this take?</summary>
+            <div class="faq-body">
+              <p><strong>1 to 50 instances:</strong> 5 to 10 minutes.</p>
+              <p><strong>51 to 200:</strong> 10 to 20 minutes.</p>
+              <p><strong>201 to 800:</strong> 15 to 30 minutes.</p>
+              <p><strong>801 to 2,000:</strong> 30 to 60 minutes.</p>
+              <p><strong>2,001 to 5,000:</strong> 1 to 2 hours, sharded.</p>
+              <p><strong>5,001 to 10,000:</strong> 2 to 4 hours, sharded.</p>
+              <p><strong>10,000+:</strong> 4 hours or more, sharded. The full table, with the parallelism per band, is in <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/docs/SCALING.md" target="_blank" rel="noopener">docs/SCALING.md</a>.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What if I need help?</summary>
+            <div class="faq-body">
+              <p>Open an issue on <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/issues" target="_blank" rel="noopener">GitHub</a>, or contact your Keysight account team for direct engineering support.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. QUICK DOCS -->
+    <section id="docs" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Docs and support</h2>
+          <p>Everything you need to deploy with confidence.</p>
+        </header>
+        <div class="card-grid four">
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/docs/OPERATIONS.md" target="_blank" rel="noopener">
+            <div class="card-icon book">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h3>Operations guide <span class="new-tag">NEW</span></h3>
+            <p>Every port, password, SSH gotcha, KVO adoption step, and security group rule. Read this before filing a support ticket.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws#readme" target="_blank" rel="noopener">
+            <div class="card-icon book">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>Full README</h3>
+            <p>Scenarios, architecture, scaling, and troubleshooting on GitHub.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/raw/main/docs/CloudLens_Ansible_AWS_Customer_Runbook.pdf" target="_blank" rel="noopener">
+            <div class="card-icon pdf">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3>PDF runbook</h3>
+            <p>Printable customer-ready guide with screenshots and checklists.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/docs/CUSTOMER_EMAIL.md" target="_blank" rel="noopener">
+            <div class="card-icon mail">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <h3>Customer email template</h3>
+            <p>Copy-paste handoff message for your account team.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/issues" target="_blank" rel="noopener">
+            <div class="card-icon issues">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h3>GitHub Issues</h3>
+            <p>Bug reports and feature requests, handled by Keysight engineering.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="foot-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 18H7z"/><circle cx="12" cy="14" r="1.6" fill="#fff"/></svg>
+        </span>
+        <div>
+          <strong>Keysight Technologies</strong>
+          <p>CloudLens network visibility for any cloud, any workload.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <h4>Project</h4>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+      <div class="foot-links">
+        <h4>Related</h4>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-aws/tree/main/deploy/cloudformation" target="_blank" rel="noopener">CloudFormation templates</a>
+        <a href="https://www.keysight.com" target="_blank" rel="noopener">Keysight.com</a>
+      </div>
+      <div class="foot-meta">
+        <span>CloudLens Autopilot for AWS</span>
+        <span>Verified on AWS us-east-1</span>
+        <span>&copy; 2026 Keysight Technologies</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+<script>(function(){function openTarget(){var h=location.hash;if(!h||h.length<2)return;
+var el=document.querySelector(h);if(!el)return;var d=el.querySelector("details.sec-collapse");
+if(d&&!d.open){d.open=true;setTimeout(function(){el.scrollIntoView({block:"start"});},30);}}
+window.addEventListener("hashchange",openTarget);window.addEventListener("load",openTarget);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');
+if(!a)return;var t=document.querySelector(a.getAttribute("href"));if(!t)return;
+var d=t.querySelector("details.sec-collapse");if(d)d.open=true;});})();</script>
+<script>
+(function(){
+  var b=document.getElementById("cloudshell-btn"),
+      panel=document.getElementById("cloudshell-panel"),
+      copy=document.getElementById("cs-copy");
+  if(!b||!panel) return;
+  b.addEventListener("click",function(){
+    var open=!panel.hidden;
+    panel.hidden=open;
+    b.setAttribute("aria-expanded", String(!open));
+    if(!open) panel.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  if(copy) copy.addEventListener("click",function(){
+    var cmd=b.getAttribute("data-cmd")||"";
+    var done=function(ok){ copy.textContent = ok?"Copied":"Select and copy"; setTimeout(function(){copy.textContent="Copy";},4000); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cmd).then(function(){done(true);},function(){done(false);});
+    }else{
+      try{var t=document.createElement("textarea");t.value=cmd;t.style.position="absolute";t.style.left="-9999px";
+        document.body.appendChild(t);t.select();done(document.execCommand("copy"));document.body.removeChild(t);}catch(e){done(false);}
+    }
+  });
+})();
+</script>
+</body>
+</html>
