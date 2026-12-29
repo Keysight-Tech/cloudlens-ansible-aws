@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelines and Ansible</title>
+<meta name="description" content="Build, change and remove a lab from your own tools. No clicking.">
+<link rel="icon" href="assets/keysight-mark.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://keysight-tech.github.io/cloudlens-ansible-aws/"><img src="assets/keysight-mark.png" alt="Keysight" height="22"><span>Autopilot</span></a>
+  <nav aria-label="Main">
+    <details class="menu"><summary>Docs</summary><div class="drop"><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/">AWS</a><a href="https://keysight-tech.github.io/cloudlens-ansible-azure/">Azure</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/vmware.html">VMware</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tower.html">Ansible Tower</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/openshift.html">OpenShift</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tour.html">The page, explained</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/api.html">API keys</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/pipelines.html" aria-current="page">Pipelines and Ansible</a></div></details>
+    <a class="open" href="https://visibility-autopilot.com/">Open Autopilot</a>
+  </nav>
+</header>
+<main>
+  <h1>Pipelines and Ansible</h1>
+  <p class="lead">Build, change and remove a lab from your own tools. No clicking.</p>
+  <p><a class="go" href="https://visibility-autopilot.com/">Open Autopilot</a> <a class="see" href="https://keysight-tech.github.io/cloudlens-ansible-aws/tour.html">See every button, with pictures</a></p>
+  <section><h2>How it works</h2><ol><li>Make an <a href="api.html">API key</a> on the page.</li><li>Save it as a secret in your pipeline.</li><li>Describe the lab in one file. Keep it in git.</li><li>Your pipeline sends the file. Autopilot builds what it says.</li></ol></section><section><h2>The lab file</h2><p>One file says what the lab is. Send it again after a change and Autopilot adds what is new.
+The <a href="api.html">API keys</a> page shows a full one.</p></section><section><h2>CI/CD pipeline</h2><p>Any tool that can make a web call works: GitHub Actions, GitLab CI, Jenkins, Azure DevOps.</p>
+<pre>- name: Build the lab
+  run: |
+    curl -X PUT https://visibility-autopilot.com/v1/labs/my-lab \
+      -H "Authorization: Bearer ${{ secrets.AUTOPILOT_KEY }}" \
+      -H "Content-Type: application/json" \
+      -d @lab.json</pre>
+<p>The answer names a run. Ask <code>GET /v1/runs/ID</code> until it is done. Use <code>DELETE /v1/labs/my-lab</code> to remove the lab.</p></section><section><h2>Ansible</h2><p>The same call, as a task:</p>
+<pre>- name: Build the lab
+  ansible.builtin.uri:
+    url: https://visibility-autopilot.com/v1/labs/my-lab
+    method: PUT
+    headers:
+      Authorization: "Bearer {{ autopilot_key }}"
+    body_format: json
+    body: "{{ lookup('file', 'lab.json') }}"
+    status_code: 202</pre>
+<p>Running Ansible Tower or AWX? Autopilot can also install sensors through it: see <a href="tower.html">Ansible Tower</a>.</p></section><section><h2>Also available</h2><p>Ask your Keysight contact for these:</p><ul><li><b>Command line.</b> Plan, build and remove a lab from the file. Works for VMware too.</li><li><b>Terraform module.</b> The lab as a Terraform resource.</li><li><b>Ansible module.</b> The lab as one task, with no web call to write.</li><li><b>Watch.</b> Keeps the lab the way the file says.</li><li><b>Fleet.</b> Many accounts or subscriptions in one go.</li><li><b>Self-registering machines.</b> A new machine installs its own sensor at first boot.</li><li><b>Migrate.</b> Reads the rules of a packet broker you already run and writes a plan for KVO. Plan only, for now.</li></ul></section><section><h2>Good to know</h2><ul><li>The API covers AWS and Azure.</li><li>A key works while you are signed in on the page, and ends after 30 days.</li><li>Licence codes travel with the call and are kept nowhere.</li></ul></section>
+</main>
+<footer>Keysight CloudLens Autopilot</footer>
+<script src="site.js"></script>
+</body>
+</html>
