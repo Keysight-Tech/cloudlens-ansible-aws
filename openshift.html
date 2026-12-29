@@ -12,14 +12,14 @@
 <header class="top">
   <a class="brand" href="https://keysight-tech.github.io/cloudlens-ansible-aws/"><img src="assets/keysight-mark.png" alt="Keysight" height="22"><span>Autopilot</span></a>
   <nav aria-label="Main">
-    <details class="menu"><summary>Docs</summary><div class="drop"><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/">AWS</a><a href="https://keysight-tech.github.io/cloudlens-ansible-azure/">Azure</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/vmware.html">VMware</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tower.html">Ansible Tower</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/openshift.html" aria-current="page">OpenShift</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/api.html">API keys</a></div></details>
+    <details class="menu"><summary>Docs</summary><div class="drop"><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/">AWS</a><a href="https://keysight-tech.github.io/cloudlens-ansible-azure/">Azure</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/vmware.html">VMware</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tower.html">Ansible Tower</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/openshift.html" aria-current="page">OpenShift</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tour.html">The page, explained</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/api.html">API keys</a></div></details>
     <a class="open" href="https://visibility-autopilot.com/">Open Autopilot</a>
   </nav>
 </header>
 <main>
   <h1>Autopilot for OpenShift</h1>
   <p class="lead">Tap the pods of an OpenShift cluster with CloudLens sensors.</p>
-  <p><a class="go" href="https://visibility-autopilot.com/?cloud=openshift">Open Autopilot for OpenShift</a></p>
+  <p><a class="go" href="https://visibility-autopilot.com/?cloud=openshift">Open Autopilot for OpenShift</a> <a class="see" href="https://keysight-tech.github.io/cloudlens-ansible-aws/tour.html">See every button, with pictures</a></p>
   <section><h2>What you need</h2><ul><li>The cluster administrator's kubeconfig.</li><li>A cluster API this site can reach.</li><li>Your CloudLens address and sensor key.</li></ul></section><section><h2>Steps</h2><ol><li>Choose <b>OpenShift</b> in the Cloud menu.</li><li>Choose your kubeconfig file. That is the sign-in.</li><li>Pick how to tap, then press <b>Run</b>.</li></ol></section><section><h2>Two ways to tap</h2><ul><li><b>DaemonSet.</b> One sensor on every node. Your pods are not changed.</li><li><b>Sidecar.</b> A sensor beside the app, inside its pod.</li></ul></section><section><h2>Good to know</h2><ul><li>If the cluster already runs CloudLens sensors, Autopilot finds them and can take them over.</li><li>Your kubeconfig is kept for you alone and deleted when you sign out.</li><li>A kubeconfig made with <code>oc login</code> runs out within a day.</li></ul></section>
 </main>
 <footer>Keysight CloudLens Autopilot</footer>
