@@ -45,6 +45,11 @@ svg defs{display:block}
 .side a:hover{background:var(--code)}
 .side a.on{background:var(--red);color:#fff}
 .tour h1{font-size:42px}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.switch a{padding:7px 15px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:600}
+.switch a:hover{background:var(--code)}
+.switch a.here{background:var(--red);border-color:var(--red);color:#fff}
+.one:empty{display:none}
 .tour section{padding:26px 28px;scroll-margin-top:84px}
 .tour h2{font-size:26px}
 .one{color:var(--soft);margin:0 0 14px}
