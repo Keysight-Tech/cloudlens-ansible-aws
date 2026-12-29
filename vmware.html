@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot for VMware</title>
+<meta name="description" content="Deploy KVO and a vPB into your vCenter, or connect the ones you already run, then tap your hosts and VMs.">
+<link rel="icon" href="assets/keysight-mark.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://keysight-tech.github.io/cloudlens-ansible-aws/"><img src="assets/keysight-mark.png" alt="Keysight" height="22"><span>Autopilot</span></a>
+  <nav aria-label="Main">
+    <details class="menu"><summary>Docs</summary><div class="drop"><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/">AWS</a><a href="https://keysight-tech.github.io/cloudlens-ansible-azure/">Azure</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/vmware.html" aria-current="page">VMware</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tower.html">Ansible Tower</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/openshift.html">OpenShift</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/api.html">API keys</a></div></details>
+    <a class="open" href="https://visibility-autopilot.com/">Open Autopilot</a>
+  </nav>
+</header>
+<main>
+  <h1>Autopilot for VMware</h1>
+  <p class="lead">Deploy KVO and a vPB into your vCenter, or connect the ones you already run, then tap your hosts and VMs.</p>
+  <p><a class="go" href="https://visibility-autopilot.com/?cloud=vmware">Open Autopilot for VMware</a></p>
+  <section><h2>What you need</h2><ul><li>Your vCenter's address, a user and its password.</li><li>The KVO and vPB images in a content library, or the appliances already running.</li><li>Your Keysight licence codes, unless KVO already holds its licences.</li></ul></section><section><h2>Steps</h2><ol><li>Choose <b>VMware vSphere</b> or <b>VMware NSX-T</b> in the Cloud menu.</li><li>Sign in with your vCenter user.</li><li>Choose the scenario: deploy the appliances, or use the ones already there.</li><li>Pick the datacenter, cluster, datastore and networks from the lists.</li><li>Choose how to tap, then press <b>Run</b>.</li></ol></section><section><h2>Two ways to tap</h2><ul><li><b>The virtual switches.</b> KVO puts a small collector on each host. It copies the switches' traffic. Nothing is installed in your VMs.</li><li><b>Sensors in VMs.</b> A sensor is installed in each VM you pick, Linux or Windows, through VMware Tools.</li></ul></section><section><h2>A vCenter inside your network</h2><p>This site reaches addresses on the internet only, and most vCenters are private. Use the <b>Download</b> on the page and run Autopilot on a machine inside your network. It is the same page.</p></section><section><h2>Running it again</h2><p>Run the same choices as often as you like. What is already done is left alone.</p></section>
+</main>
+<footer>Keysight CloudLens Autopilot</footer>
+<script src="site.js"></script>
+</body>
+</html>

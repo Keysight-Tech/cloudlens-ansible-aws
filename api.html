@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API keys</title>
+<meta name="description" content="Everything the page does, a pipeline can do. Make a key on the page and call the API with it. AWS and Azure.">
+<link rel="icon" href="assets/keysight-mark.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://keysight-tech.github.io/cloudlens-ansible-aws/"><img src="assets/keysight-mark.png" alt="Keysight" height="22"><span>Autopilot</span></a>
+  <nav aria-label="Main">
+    <details class="menu"><summary>Docs</summary><div class="drop"><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/">AWS</a><a href="https://keysight-tech.github.io/cloudlens-ansible-azure/">Azure</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/vmware.html">VMware</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/tower.html">Ansible Tower</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/openshift.html">OpenShift</a><a href="https://keysight-tech.github.io/cloudlens-ansible-aws/api.html" aria-current="page">API keys</a></div></details>
+    <a class="open" href="https://visibility-autopilot.com/">Open Autopilot</a>
+  </nav>
+</header>
+<main>
+  <h1>API keys</h1>
+  <p class="lead">Everything the page does, a pipeline can do. Make a key on the page and call the API with it. AWS and Azure.</p>
+  <p><a class="go" href="https://visibility-autopilot.com/">Open Autopilot</a></p>
+  <section><h2>Make a key</h2><ol><li>Sign in on the page.</li><li>Press <b>API keys</b>, beside Sign out.</li><li>Give the key a name and press <b>Make a key</b>.</li><li>Copy it now. It is shown once.</li></ol></section><section><h2>Rules</h2><ul><li>A key acts as you, on your lab.</li><li>It works while you are signed in on the page.</li><li>It ends by itself after 30 days. You can revoke it sooner.</li><li>You can hold up to 10 keys.</li></ul></section><section><h2>Calls</h2><p>Send the key with every call: <code>Authorization: Bearer YOUR_KEY</code></p>
+<table>
+<tr><td><code>GET /v1/schema/aws</code></td><td>Every setting a lab can have</td></tr>
+<tr><td><code>POST /v1/validate</code></td><td>Check a lab before building it</td></tr>
+<tr><td><code>POST /v1/plan</code></td><td>See what would be built</td></tr>
+<tr><td><code>PUT /v1/labs/NAME</code></td><td>Build the lab, or add to it</td></tr>
+<tr><td><code>GET /v1/runs/ID</code></td><td>Follow a build or a teardown</td></tr>
+<tr><td><code>GET /v1/lab</code></td><td>Your lab, as the page shows it</td></tr>
+<tr><td><code>DELETE /v1/labs/NAME</code></td><td>Take the lab down</td></tr>
+</table></section><section><h2>Example</h2><p>Build a small lab on AWS:</p>
+<pre>curl -X PUT https://visibility-autopilot.com/v1/labs/my-lab \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d @lab.json</pre>
+<p>where <code>lab.json</code> is:</p>
+<pre>{
+  "document": {
+    "apiVersion": "autopilot.keysight.com/v1",
+    "kind": "Lab",
+    "cloud": "aws",
+    "values": {
+      "name": "my-lab",
+      "region": "us-east-1",
+      "admin_cidr": "203.0.113.10/32",
+      "cyperf": false
+    },
+    "secrets": {
+      "code_kvo": {"env": "KVO_CODE"},
+      "code_cloudlens": {"env": "CLOUDLENS_CODE"},
+      "code_vpb": {"env": "VPB_CODE"}
+    }
+  },
+  "secret_values": {
+    "code_kvo": "your KVO code",
+    "code_cloudlens": "your CloudLens code",
+    "code_vpb": "your vPB code"
+  }
+}</pre>
+<p>The answer gives a run to follow. Licence codes are used for that run and kept nowhere.</p></section>
+</main>
+<footer>Keysight CloudLens Autopilot</footer>
+<script src="site.js"></script>
+</body>
+</html>

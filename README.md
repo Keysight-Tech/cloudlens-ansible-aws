@@ -1,6 +1,5 @@
-# CloudLens Autopilot for AWS: documentation site
+# CloudLens Autopilot: documentation
 
-This repository holds the documentation website only: its pages, styles and images. It is served at
-https://keysight-tech.github.io/cloudlens-ansible-aws/. The software itself is not here.
+The pages of https://keysight-tech.github.io/cloudlens-ansible-aws/
 
-Keysight CloudLens: https://www.keysight.com/
+This repository holds the documentation pages only.
